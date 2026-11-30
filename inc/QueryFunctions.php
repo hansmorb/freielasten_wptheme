@@ -6,46 +6,55 @@ use CommonsBooking\Model\Day;
 /* ---------------------------------------------------------------------------------
  * START Get Post by Category + Kupplung (100%fertig)
  * ---------------------------------------------------------------------------------
- * Diese Funktion gibt eine Post Liste von cb_items (Artikeln) zurück, die in $category enthalten sind und $kupplungen in meta_key kupplungen enthalten haben.
+ * Diese Funktion gibt eine Post Liste von cb_items (Artikeln) zurück, die in $category enthalten sind und die angegebenen Kupplungen haben.
+ * Es werden ausschließlich die neuen _cbvehicles_hitches-Metadaten ausgewertet.
  * Nimmt absichtlich die Child Elemente der Kategorien mit.
  * Verwendung:
  * get_post_by_category_and_kupplung($category,array($kupplungen));
  * Als Array kann praktischerweise einfach das Kupplungsfeld benutzt werden, das passt sich an.
- * Optional kann der meta_key für das Kupplungsfeld verändert werden (Standard: Kupplungen)
  * bookableCheck prüft auch, ob der Meta Key _bookable existiert, der wird automatisch beim Speichern jeglicher Posts gesetzt (CB_Meta_Key.php)
  *
- * DIESE FUNKTION SOLL ERSETZT WERDEN DURCH filter_by_kupplung (sobald ich das implementiert kriege)
+ * Die Kompatibilitätslogik selbst liegt im cb-vehicles-Plugin; diese Funktion wird noch für Kategorie-/Shortcode-Abfragen benötigt.
  *---------------------------------------------------------------------------------
  * START Get Post by Category + Kupplung
  * ---------------------------------------------------------------------------------
 */
 
-function get_post_by_category_and_kupplung($cb_category,$kupplungen,$kupplung_meta_key='kupplungen',$bookableCheck=True){
+function get_post_by_category_and_kupplung($cb_category,$kupplungen,$bookableCheck=True){
 	$tax = 'cb_items_category'; //Die Taxonomie der Kategorien die verwendet werden
 	$term = get_term_by('slug', $cb_category, $tax);
-	$termChildren = get_term_children($term->term_id, $tax); //Nimmt noch alle Children mit, dass dann bei der Kategorie "Fahrräder" auch alle angezeigt werden die in den Child Kategorien sind
-	$kupplung_queries = array(	'relation' => 'OR'); //Alles anzeigen, was den gegebenen Kategorien entspricht
-	foreach($kupplungen as $key => $value){
-		$kupplung_query = array(
-			'key' => $kupplung_meta_key,
-			// Serialize the comparison value to be more exact
-			'value' => serialize(strval($value)),
-			'compare' => 'LIKE',
-		);
-		array_push($kupplung_queries,$kupplung_query);
+	if ( ! $term || is_wp_error( $term ) ) {
+		return array();
 	}
-	//Generate $meta_queries
-	$meta_queries = array(
-	'relation' => 'AND',
-	$kupplung_queries
-	);
-	// Generate $args array
+
 	$args = array(
 		'category_slug' => $cb_category,
-		'meta_query' => $meta_queries,
 	);
-	$items_list = \CommonsBooking\Repository\Item::get( $args ,$bookableCheck);
-	return $items_list;
+	$items_list = \CommonsBooking\Repository\Item::get( $args, $bookableCheck );
+	if ( ! is_array( $items_list ) ) {
+		return array();
+	}
+
+	$wanted_hitches = array_values( array_filter( array_map( 'strval', (array) $kupplungen ) ) );
+	if ( empty( $wanted_hitches ) ) {
+		return $items_list;
+	}
+
+	$filtered_items = array();
+	foreach ( $items_list as $item ) {
+		$item_id = $item->ID;
+		if ( ! $item_id ) {
+			continue;
+		}
+
+		$item_hitches = function_exists( 'fl_get_hitch_types' ) ? fl_get_hitch_types( $item_id ) : array();
+
+		if ( array_intersect( $wanted_hitches, $item_hitches ) ) {
+			$filtered_items[] = $item;
+		}
+	}
+
+	return $filtered_items;
 }
 
 

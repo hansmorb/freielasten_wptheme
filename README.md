@@ -2,11 +2,23 @@
 
 Freie Lasten Theme 0.7 auf den Schultern des Neve Themes
 
+## Hinweis: Artikel-Metadaten kommen jetzt von cb-vehicles
+
+Die früheren ACF-Item-Templates (`inc/Templates`) und die Ausgabe über
+`commonsbooking_before_item-single` wurden entfernt. Die Anzeige der
+Artikel-Metadaten übernimmt das Plugin **CommonsBooking – Vehicles
+(`cb-vehicles`)**.
+
+Felder, die es in `cb-vehicles` nicht gibt (z. B. Beschreibungstexte,
+Motordetails, Förderlogos), werden über den CommonsBooking-Filter
+`commonsbooking_custom_metadata` registriert. Die alten Meta-Keys bleiben
+erhalten und sind im Backend weiter bearbeitbar.
+
 ## Funktionen:
 
-   -Artikelseiten (cb_items) aus ACF Feldern automatisch generieren
+   -Artikelseiten (cb_items) werden von `cb-vehicles` gerendert
 
-   -Automatische Post Grids die im Kontext der Artikel dazu kompatible Artikel anzeigen
+   -Automatische Post Grids die im Kontext der Artikel dazu kompatible Artikel anzeigen (nutzt die Kupplungs-Metadaten von `cb-vehicles`)
 
    -Automatische Post Grids für Location Seiten mit Kategorien
 
@@ -18,16 +30,27 @@ Freie Lasten Theme 0.7 auf den Schultern des Neve Themes
 
    -Anzeigen des aktuellen Jahrs im Footer
 
-Nutzt Plugins: Commonsbooking, ACF Pro, ACF Extended, ACF: Font Awesome, ACF Tab & Accordion Titel Icons, Ultimate Member
-
-Ich werde aber auch hier versuchen so weit wie es geht die einzelnen Funktionen zu beschreiben.
-Endgültiges Ziel ist es natürlich, das Child Theme soweit es geht überflüssig zu machen. Arbeit bei CommonsBooking hat dafür schon begonnen und einige Teile konnten rausgenommen werden.
-Es ist aber immer noch viel Arbeit, bis alles integriert wäre. Manches ist so auf uns zugeschnitten, dass es wahrscheinlich nie in ein Plugin übernommen werden würde.
+Nutzt Plugins: Commonsbooking, CommonsBooking – Vehicles (`cb-vehicles`), ACF Pro (nur noch für Menü-, Options- und Seiten-Metadaten), ACF Extended, ACF: Font Awesome, ACF Tab & Accordion Titel Icons, Ultimate Member
 
 ### functions.php
 
 Die erste Datei die geladen wird, von da aus wird mit require_once jede Funktion des Child Themes einzeln geladen. Praktisch ist alles modular, Dateien können also durch Auskommentieren des jeweiligen includes auch ausgenommen werden. Die jeweiligen Abhängigkeiten sind in den Modulen selber definiert.
 In der Functions.php wird auch der svg-loader geladen (https://github.com/shubhamjain/svg-loader) , damit können die SVG Icons "on the fly" eingefärbt werden, sobald sie geladen wurden.
+
+### inc/cb_meta_compat.php
+
+Kleine Kompatibilitätsschicht für die Metadaten, die das Theme noch selbst
+benötigt: Form-Factor, Kupplungen und Item-Icon für das Menü sowie die
+Kupplungs-Abfragen der Shortcodes. Die Kupplungen werden ausschließlich aus
+`_cbvehicles_hitches` gelesen; für den Form-Factor dient die Kategorie als
+Fallback, wenn noch keine cb-vehicles-Metadaten vorhanden sind.
+
+### inc/cb_custom_metadata.php
+
+Registriert die Item-Felder, die es in `cb-vehicles` nicht gibt, über den
+CommonsBooking-Filter `commonsbooking_custom_metadata`. Die Feld-IDs entsprechen
+den alten ACF-Feldnamen, damit die vorhandenen Werte unverändert weiterverwendet
+werden können.
 
 ### inc/AdminOptions.php
 
@@ -82,16 +105,17 @@ Fügt SHortcodes cb_itemgallery, cb_postgrid und cb_locationcats hinzu. Die Funk
 * * itemcat=''
 * * * Kategorieslug der Items, die auf Standortkategorien gecheckt werden sollen
 
-#### inc/acf_field_groups.php
+### inc/acf_field_groups.php
 
-* Von ACF automatisch generiert, muss manuell nach Generierung neuer Felder reinkopiert werden
+Enthält nur noch die ACF-Feldgruppen für Menü, Optionsseite, Seiten-Meta und die
+Autor*innen-Anweisungen. Die früheren Item-Feldgruppen (Lastenrad, Anhänger,
+Inklusionsrad, Zubehör) wurden entfernt; diese Felder werden jetzt von
+`cb-vehicles` bzw. `cb_custom_metadata.php` verwaltet.
 
-###  inc/cb-item-single_acf.php 
+### inc/custom_menu.php
 
-* Die Ausgangsfunktion, für alle  Custom Felder auf Lastenrad, Anhänger, Inklusionsräder Seiten etc.
-* Nutzt den Action Hook 'commonsbooking_before_item-single' (ab CB 2.7) um die Templates einzubinden
-* alle Templates für die jeweiligen ARtikel liegen in inc/Templates
-
-###  inc/current_year.php 
-
-* Über wp_date( 'Y' ) wird das aktuelle Kalenderjahr für den Platzhalter {current_year} eingefügt
+Baut das Ausleihmenü aus den ACF-Menüfeldern. Die einzelnen Artikelzeilen nutzen
+jetzt die neuen Metadaten von `cb-vehicles`: `data-cb-vehicle-form-factor`,
+`data-cb-vehicle-hitches` und die CSS-Klasse
+`cb-vehicle-form-factor-<form_factor>`. Das Icon kommt weiterhin aus dem
+Custom-Metadata-Feld `icon`.

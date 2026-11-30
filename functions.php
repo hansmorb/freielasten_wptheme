@@ -19,7 +19,8 @@ if ( ! function_exists( 'neve_child_load_css' ) ):
 endif;
 add_action( 'wp_enqueue_scripts', 'neve_child_load_css', 20 );
 require_once(get_stylesheet_directory() . '/inc/acf_field_groups.php'); //ACF Feldgruppen (generiert von ACF)
-require_once (get_stylesheet_directory() . '/inc/cb-item-single_acf.php'); //ACF Integrierung in Commonsbooking
+require_once(get_stylesheet_directory() . '/inc/cb_meta_compat.php'); //Liest Item-Metadaten aus cb-vehicles und CB Custom Metadata (mit ACF-Fallback)
+require_once(get_stylesheet_directory() . '/inc/cb_custom_metadata.php'); //Registriert Zusatzfelder über den commonsbooking_custom_metadata Filter
 require_once (get_stylesheet_directory() . '/inc/um_honeypot.php'); //UltimateMember Honeypot (Registrierungsfeld)
 require_once (get_stylesheet_directory() . '/inc/change_default_wp_login.php'); //WP Standard LOGIN deaktivieren, URLS zu UM URLS ändern
 require_once (get_stylesheet_directory() . '/inc/custom_menu.php'); //Custom Menü
