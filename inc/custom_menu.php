@@ -11,7 +11,10 @@
 
 // Returnt eingebundene und eingefärbte SVG
 function returnsvg_html($svg_url,$svg_color){
-	return '<div style="display:flex;"><svg class="menuicon" data-src='.$svg_url.' fill="'.$svg_color.'"></svg></div>';
+	if ( empty( $svg_url ) ) {
+		return '';
+	}
+	return '<div style="display:flex;"><svg class="menuicon" data-src="' . esc_url( $svg_url ) . '" fill="' . esc_attr( $svg_color ) . '"></svg></div>';
 }
 /* RETURN: Array mit Term und Icon, dadrunter die Items als Post Object*/
 
@@ -21,10 +24,24 @@ function menu_create_itemlines ($cb_item_postlist,$menucolor) {
 		$cb_item_post_ID = $cb_item_post->ID;
 		$cb_item_post_title = $cb_item_post->post_title;
 		$cb_item_post_permalink = get_permalink($cb_item_post_ID);
-		$cb_item_post_ico = get_field("icon",$cb_item_post_ID);
-		$cb_item_post_ico_html = returnsvg_html($cb_item_post_ico,$menucolor);
+		// Icon comes from the theme custom metadata field; the fallback values
+		// (attachment ID or URL) are normalized by the compatibility layer.
+		$cb_item_post_ico = fl_get_item_icon_url( $cb_item_post_ID );
+		$cb_item_post_ico_html = $cb_item_post_ico ? returnsvg_html( $cb_item_post_ico, $menucolor ) : '';
+		// Use the form factor and hitch metadata provided by cb-vehicles for
+		// styling and for integrations that filter the menu items.
+		$cb_item_form_factor = fl_get_form_factor( $cb_item_post_ID );
+		$cb_item_hitches     = fl_get_hitch_types( $cb_item_post_ID );
+		$cb_item_classes     = 'menu-item';
+		if ( $cb_item_form_factor ) {
+			$cb_item_classes .= ' cb-vehicle-form-factor-' . sanitize_html_class( $cb_item_form_factor );
+		}
 
-		$itemlines_html .= '<li class="menu-item"> <a href="'.$cb_item_post_permalink.'">'. $cb_item_post_ico_html .'<span> '.$cb_item_post_title.'</span></a></li>';
+		$itemlines_html .= '<li class="' . esc_attr( $cb_item_classes ) . '"'
+			. ' data-cb-vehicle-form-factor="' . esc_attr( $cb_item_form_factor ) . '"'
+			. ' data-cb-vehicle-hitches="' . esc_attr( implode( ',', $cb_item_hitches ) ) . '">'
+			. ' <a href="' . esc_url( $cb_item_post_permalink ) . '">' . $cb_item_post_ico_html
+			. '<span> ' . esc_html( $cb_item_post_title ) . '</span></a></li>';
 	}
 	$itemlines_html .= '</ul>';
 	return $itemlines_html;
@@ -48,7 +65,8 @@ function acf_populate_menu($items, $args){
 		$parentItem_logo = get_field('icon_ausleihemenue', $menu); //das Icon vor "Ausleihen"
 		$parentItem_name = get_field( 'name_ausleihmenu', $menu); //der Titel des "Ausleihen" Menüs
 		$parentItem_url = get_field( 'dazugehorige_seite_ausleihmenu', $menu ); //die URL der Hauptausleihseite
-		$parentItem_logo_html = returnsvg_html($parentItem_logo["url"],$setting_menucolor);
+		$parentItem_logo_url = is_array( $parentItem_logo ) && isset( $parentItem_logo["url"] ) ? $parentItem_logo["url"] : "";
+		$parentItem_logo_html = returnsvg_html( $parentItem_logo_url, $setting_menucolor );
 		$parentItem_html = '<li class="menu_ausleihen menu-item menu-item-has-children">';
 		$parentItem_html .= '<a href="'.esc_url($parentItem_url).'">';
 			$parentItem_html .= '<span class="menu-item-title-wrap dd-title">';
@@ -65,7 +83,7 @@ function acf_populate_menu($items, $args){
 				$subMenu_tax = get_sub_field('kategorie'); //Taxonomie ID von der definierten Kategorie (die aufgefüllt werden soll)
 				$subMenu_tax_slug = get_term($subMenu_tax)->slug; // Wandelt die tax id in den Slug um (zur Übergabe an meine FUnktionen)
 				$subMenu_ico = get_sub_field('cat_ico'); //Icon für die entsprechende Kategorie
-				$subMenu_ico_url = $subMenu_ico['url']; //Wandelt Icon Element in URL um
+				$subMenu_ico_url = is_array( $subMenu_ico ) && isset( $subMenu_ico['url'] ) ? $subMenu_ico['url'] : ''; //Wandelt Icon Element in URL um
 				$subMenu_ico_html = returnsvg_html($subMenu_ico_url,$setting_menucolor);
 				$subMenu_name = get_sub_field('cat_name'); //Klarname der entsprechenden Kategorie
 				$subMenu_linkedPage = get_sub_field('linkingpage'); //Seite über die Kategorie

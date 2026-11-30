@@ -8,5 +8,60 @@
  BITTE NUR VARIABLEN ALS FARBEN BENUTZEN, KEINE ABSOLUTEN WERTE (Außer white)
 ÄNDERUNGEN SIND ALLE IM CUSTOMIZER -> CUSTOM CSS VORGENOMMEN WORDEN. NACH MÖGLICHKEIT KOMMT HIER NIX REIN.
 */
+:root {
+	--fl-button-color: var(--nv-text-color, #00848b);
+	--fl-button-hover-color: var(--nv-c-1, #009fe3);
+}
+
+/* Buttons: teal base colour, light blue on hover / active. */
+.accordion,
+input[type="button"]:not(.cb-action-canceled),
+input[type="submit"]:not(.cb-action-canceled),
+input[type="reset"]:not(.cb-action-canceled),
+.btn:not(.secondary),
+.button-primary:not(.cb-action-canceled),
+.wp-block-button:not(.is-style-secondary) .wp-block-button__link,
+.cb-button:not(.secondary):not(.cb-action-canceled),
+.cb-button-container a:not(.secondary),
+.cb-wrapper .cb-action input:not(.cb-action-canceled),
+.cb-wrapper #booking-form input:not(.cb-action-canceled) {
+	background-color: var(--fl-button-color) !important;
+	border-color: var(--fl-button-color) !important;
+}
+
+.accordion:hover,
+.accordion:active,
+.accordion.active,
+input[type="button"]:not(.cb-action-canceled):hover,
+input[type="button"]:not(.cb-action-canceled):active,
+input[type="submit"]:not(.cb-action-canceled):hover,
+input[type="submit"]:not(.cb-action-canceled):active,
+input[type="reset"]:not(.cb-action-canceled):hover,
+input[type="reset"]:not(.cb-action-canceled):active,
+.btn:not(.secondary):hover,
+.btn:not(.secondary):active,
+.btn:not(.secondary).active,
+.button-primary:not(.cb-action-canceled):hover,
+.button-primary:not(.cb-action-canceled):active,
+.button-primary:not(.cb-action-canceled).active,
+.button:not(.button-secondary):not(.cb-action-canceled):hover,
+.button:not(.button-secondary):not(.cb-action-canceled):active,
+.button:not(.button-secondary):not(.cb-action-canceled).active,
+.wp-block-button:not(.is-style-secondary) .wp-block-button__link:hover,
+.wp-block-button:not(.is-style-secondary) .wp-block-button__link:active,
+.wp-block-button:not(.is-style-secondary) .wp-block-button__link.active,
+.cb-button:not(.secondary):not(.cb-action-canceled):hover,
+.cb-button:not(.secondary):not(.cb-action-canceled):active,
+.cb-button:not(.secondary):not(.cb-action-canceled).active,
+.cb-button-container a:not(.secondary):hover,
+.cb-button-container a:not(.secondary):active,
+.cb-button-container a:not(.secondary).active,
+.cb-wrapper .cb-action input:not(.cb-action-canceled):hover,
+.cb-wrapper .cb-action input:not(.cb-action-canceled):active,
+.cb-wrapper #booking-form input:not(.cb-action-canceled):hover,
+.cb-wrapper #booking-form input:not(.cb-action-canceled):active {
+	background-color: var(--fl-button-hover-color) !important;
+	border-color: var(--fl-button-hover-color) !important;
+}
 
 
